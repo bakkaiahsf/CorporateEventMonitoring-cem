@@ -1,0 +1,246 @@
+/* cemDashboard.css */
+
+.cem-dashboard {
+    background-color: var(--lwc-colorBackground);
+}
+
+/* Metric Cards Styling */
+.cem-metric {
+    text-align: center;
+}
+
+.cem-metric-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    display: block;
+}
+
+.cem-metric-label {
+    font-size: 0.875rem;
+    color: var(--lwc-colorTextWeak);
+    margin-top: 0.25rem;
+}
+
+/* Status Indicators */
+.status-success .cem-metric-value {
+    color: var(--lwc-colorTextSuccess);
+}
+
+.status-error .cem-metric-value {
+    color: var(--lwc-colorTextError);
+}
+
+.status-warning .cem-metric-value {
+    color: var(--lwc-colorTextWarning);
+}
+
+/* Risk Score Styling */
+.risk-high .cem-metric-value {
+    color: var(--lwc-colorTextError);
+}
+
+.risk-medium .cem-metric-value {
+    color: var(--lwc-colorTextWarning);
+}
+
+.risk-low .cem-metric-value {
+    color: var(--lwc-colorTextSuccess);
+}
+
+.risk-unknown .cem-metric-value {
+    color: var(--lwc-colorTextWeak);
+}
+
+/* Risk Progress Bar */
+.cem-risk-bar {
+    width: 100%;
+    height: 4px;
+    background-color: var(--lwc-colorBorder);
+    border-radius: 2px;
+    margin-top: 0.5rem;
+    overflow: hidden;
+}
+
+.cem-risk-progress {
+    height: 100%;
+    transition: width 0.3s ease;
+    border-radius: 2px;
+}
+
+.risk-high .cem-risk-progress {
+    background-color: var(--lwc-colorBackgroundError);
+}
+
+.risk-medium .cem-risk-progress {
+    background-color: var(--lwc-colorBackgroundWarning);
+}
+
+.risk-low .cem-risk-progress {
+    background-color: var(--lwc-colorBackgroundSuccess);
+}
+
+/* API Health Indicators */
+.api-healthy .cem-metric-value {
+    color: var(--lwc-colorTextSuccess);
+}
+
+.api-warning .cem-metric-value {
+    color: var(--lwc-colorTextWarning);
+}
+
+.api-error .cem-metric-value {
+    color: var(--lwc-colorTextError);
+}
+
+.api-unknown .cem-metric-value {
+    color: var(--lwc-colorTextWeak);
+}
+
+/* Events List Styling */
+.cem-events-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.cem-event-item {
+    margin-bottom: 0.75rem;
+}
+
+.cem-event-item:last-child {
+    margin-bottom: 0;
+}
+
+.cem-events-summary .cem-metric-value {
+    color: var(--lwc-colorTextDefault);
+}
+
+/* Alert Indicators */
+.cem-alert-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--lwc-colorTextWarning);
+}
+
+.cem-alert-indicator lightning-icon {
+    margin-right: 0.25rem;
+}
+
+/* Card Headers */
+.slds-card__header .slds-media__figure lightning-icon {
+    margin-right: 0.5rem;
+}
+
+/* Status-specific icon colors */
+.status-success lightning-icon {
+    --slds-c-icon-color-foreground: var(--lwc-colorTextSuccess);
+}
+
+.status-error lightning-icon {
+    --slds-c-icon-color-foreground: var(--lwc-colorTextError);
+}
+
+.status-warning lightning-icon {
+    --slds-c-icon-color-foreground: var(--lwc-colorTextWarning);
+}
+
+.risk-high lightning-icon {
+    --slds-c-icon-color-foreground: var(--lwc-colorTextError);
+}
+
+.risk-medium lightning-icon {
+    --slds-c-icon-color-foreground: var(--lwc-colorTextWarning);
+}
+
+.risk-low lightning-icon {
+    --slds-c-icon-color-foreground: var(--lwc-colorTextSuccess);
+}
+
+.api-healthy lightning-icon {
+    --slds-c-icon-color-foreground: var(--lwc-colorTextSuccess);
+}
+
+.api-warning lightning-icon {
+    --slds-c-icon-color-foreground: var(--lwc-colorTextWarning);
+}
+
+.api-error lightning-icon {
+    --slds-c-icon-color-foreground: var(--lwc-colorTextError);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .cem-metric-value {
+        font-size: 1.5rem;
+    }
+    
+    .slds-button-group_list lightning-button {
+        width: 100%;
+    }
+}
+
+/* Loading State */
+.slds-spinner_container {
+    position: relative;
+    height: 200px;
+}
+
+/* Error State */
+.slds-theme_error {
+    padding: 2rem;
+    border-radius: 0.25rem;
+}
+
+/* Animation for value changes */
+.cem-metric-value {
+    transition: color 0.3s ease;
+}
+
+/* Hover effects for interactive elements */
+.slds-card:hover {
+    box-shadow: var(--lwc-shadowHeader);
+    transition: box-shadow 0.2s ease;
+}
+
+/* Quick Actions Styling */
+.slds-button-group_list {
+    flex-direction: column;
+    width: 100%;
+}
+
+.slds-button-group_list lightning-button {
+    margin-bottom: 0.5rem;
+}
+
+.slds-button-group_list lightning-button:last-child {
+    margin-bottom: 0;
+}
+
+/* Custom scrollbar for events list */
+.cem-events-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.cem-events-list::-webkit-scrollbar-track {
+    background: var(--lwc-colorBorder);
+    border-radius: 3px;
+}
+
+.cem-events-list::-webkit-scrollbar-thumb {
+    background: var(--lwc-colorBorderInput);
+    border-radius: 3px;
+}
+
+.cem-events-list::-webkit-scrollbar-thumb:hover {
+    background: var(--lwc-colorBorder);
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .cem-dashboard {
+        background-color: var(--lwc-colorBackgroundAlt);
+    }
+}

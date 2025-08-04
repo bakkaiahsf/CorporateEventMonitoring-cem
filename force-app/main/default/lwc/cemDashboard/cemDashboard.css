@@ -1,0 +1,93 @@
+.cem-dashboard {
+    background: #f3f3f3;
+    min-height: 100vh;
+}
+
+.metric-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #1589ee;
+    transition: transform 0.2s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.metric-card.high-priority {
+    border-left-color: #ea001e;
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #080707;
+    margin-bottom: 0.5rem;
+}
+
+.metric-label {
+    color: #706e6b;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.event-item {
+    padding: 1rem;
+    border-bottom: 1px solid #e5e5e5;
+    transition: background-color 0.2s ease;
+}
+
+.event-item:hover {
+    background-color: #f9f9f9;
+}
+
+.event-item:last-child {
+    border-bottom: none;
+}
+
+.event-type {
+    font-weight: 600;
+    color: #080707;
+    margin-bottom: 0.25rem;
+}
+
+.event-date {
+    color: #706e6b;
+    font-size: 0.875rem;
+}
+
+.config-item {
+    margin-bottom: 1rem;
+}
+
+.impact-high lightning-badge {
+    --slds-c-badge-color-background: #ea001e;
+}
+
+.impact-medium lightning-badge {
+    --slds-c-badge-color-background: #ff9a00;
+}
+
+.impact-low lightning-badge {
+    --slds-c-badge-color-background: #04844b;
+}
+
+@media (max-width: 768px) {
+    .metric-card {
+        margin-bottom: 1rem;
+    }
+    
+    .slds-large-size_1-of-4 {
+        width: 100%;
+    }
+    
+    .slds-large-size_2-of-3,
+    .slds-large-size_1-of-3 {
+        width: 100%;
+    }
+}

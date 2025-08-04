@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sf data query:*)",
+      "Bash(sf project deploy start:*)",
+      "Bash(sf project retrieve source:*)",
+      "Bash(sf apex run:*)"
+    ],
+    "deny": []
+  }
+}

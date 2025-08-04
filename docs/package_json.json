@@ -1,0 +1,37 @@
+{
+  "name": "corporate-event-monitor",
+  "version": "1.0.0",
+  "description": "AI-Powered Corporate Intelligence Platform for Salesforce",
+  "author": "Your Company",
+  "license": "MIT",
+  "keywords": [
+    "salesforce",
+    "appexchange",
+    "corporate-monitoring",
+    "companies-house",
+    "uk-compliance"
+  ],
+  "scripts": {
+    "test": "sfdx force:apex:test:run --codecoverage --synchronous --resultformat human",
+    "deploy:scratch": "sfdx force:source:push && sfdx force:user:permset:assign -n CEM_Admin",
+    "setup:data": "sfdx force:data:tree:import -f config/admin-setup-data.json",
+    "lint": "eslint force-app/main/default/lwc",
+    "prettier": "prettier --write force-app/main/default/lwc",
+    "validate": "sfdx force:source:deploy --checkonly --sourcepath force-app",
+    "build": "npm run lint && npm run prettier && npm run validate"
+  },
+  "devDependencies": {
+    "@salesforce/eslint-config-lwc": "^3.5.2",
+    "@salesforce/eslint-plugin-lightning": "^1.0.0",
+    "eslint": "^8.57.0",
+    "prettier": "^3.2.5",
+    "prettier-plugin-apex": "^2.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/corporate-event-monitor.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

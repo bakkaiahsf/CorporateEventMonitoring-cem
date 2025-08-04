@@ -1,0 +1,673 @@
+/**
+ * @description Main controller class for Corporate Event Monitor Lightning Web Components
+ * @author CEM Development Team
+ * @version 1.0
+ * @since 2025-01-01
+ */
+public with sharing class CEMController {
+    
+    // Constants
+    private static final String CLASS_NAME = 'CEMController';
+    private static final Integer DEFAULT_LIMIT = 50;
+    private static final Integer MAX_LIMIT = 200;
+    
+    /**
+     * @description Get monitoring overview data for an account
+     * @param accountId The Salesforce Account ID
+     * @return MonitoringOverviewWrapper containing overview data
+     */
+    @AuraEnabled(cacheable=true)
+    public static MonitoringOverviewWrapper getMonitoringOverview(Id accountId) {
+        try {
+            // Security check
+            if (!Schema.sObjectType.Account.isAccessible() ||
+                !Schema.sObjectType.CEM_Monitor_Setting__c.isAccessible() ||
+                !Schema.sObjectType.CEM_Corporate_Event__c.isAccessible()) {
+                throw new SecurityException('Insufficient permissions to access monitoring data');
+            }
+            
+            MonitoringOverviewWrapper overview = new MonitoringOverviewWrapper();
+            
+            // Get account information
+            Account acc = [
+                SELECT Id, Name, CEM_Monitor_Status__c, CEM_Risk_Score__c, 
+                       CEM_Risk_Rating__c, CEM_Last_Event_Date__c, Companies_House_Number__c
+                FROM Account 
+                WHERE Id = :accountId 
+                LIMIT 1
+            ];
+            
+            overview.account = acc;
+            
+            // Get monitoring settings
+            List<CEM_Monitor_Setting__c> settings = [
+                SELECT Id, Monitor_Active__c, Monitoring_Frequency__c, 
+                       Last_Check_Date__c, Next_Check_Date__c, External_Company_ID__c
+                FROM CEM_Monitor_Setting__c 
+                WHERE Account__c = :accountId 
+                LIMIT 1
+            ];
+            
+            overview.monitoringSetting = settings.isEmpty() ? null : settings[0];
+            
+            // Get recent events (last 30 days)
+            overview.recentEvents = [
+                SELECT Id, Event_Type__c, Event_Date__c, Impact_Level__c, 
+                       Status__c, Event_Description__c, Confidence_Score__c
+                FROM CEM_Corporate_Event__c 
+                WHERE Account__c = :accountId 
+                AND CreatedDate = LAST_N_DAYS:30
+                ORDER BY Event_Date__c DESC 
+                LIMIT 10
+            ];
+            
+            // Calculate statistics
+            overview.totalEvents = [
+                SELECT COUNT() 
+                FROM CEM_Corporate_Event__c 
+                WHERE Account__c = :accountId
+            ];
+            
+            overview.highPriorityEvents = [
+                SELECT COUNT() 
+                FROM CEM_Corporate_Event__c 
+                WHERE Account__c = :accountId 
+                AND Impact_Level__c = 'High' 
+                AND Status__c != 'Dismissed'
+            ];
+            
+            overview.eventsThisMonth = [
+                SELECT COUNT() 
+                FROM CEM_Corporate_Event__c 
+                WHERE Account__c = :accountId 
+                AND CreatedDate = THIS_MONTH
+            ];
+            
+            return overview;
+            
+        } catch (Exception e) {
+            CEMLogService.logError(CLASS_NAME, 'getMonitoringOverview', e);
+            throw new AuraHandledException('Error retrieving monitoring overview: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Get corporate events with filtering and pagination
+     * @param accountId The Salesforce Account ID
+     * @param eventType Filter by event type (optional)
+     * @param impactLevel Filter by impact level (optional)
+     * @param dateRange Filter by date range (optional)
+     * @param limitSize Number of records to return
+     * @param offset Offset for pagination
+     * @return EventsResultWrapper containing events and metadata
+     */
+    @AuraEnabled(cacheable=true)
+    public static EventsResultWrapper getCorporateEvents(
+        Id accountId, 
+        String eventType, 
+        String impactLevel, 
+        String dateRange, 
+        Integer limitSize, 
+        Integer offset
+    ) {
+        try {
+            // Parameter validation
+            limitSize = limitSize == null ? DEFAULT_LIMIT : Math.min(limitSize, MAX_LIMIT);
+            offset = offset == null ? 0 : offset;
+            
+            // Build dynamic query
+            String query = 'SELECT Id, Event_Type__c, Event_Subtype__c, Event_Date__c, ' +
+                          'Impact_Level__c, Status__c, Event_Description__c, ' +
+                          'Confidence_Score__c, Data_Source__c, Assigned_To__r.Name, ' +
+                          'CreatedDate, LastModifiedDate ' +
+                          'FROM CEM_Corporate_Event__c ' +
+                          'WHERE Account__c = :accountId';
+            
+            // Add filters
+            List<Object> queryParams = new List<Object>{ accountId };
+            
+            if (String.isNotBlank(eventType)) {
+                query += ' AND Event_Type__c = :eventType';
+                queryParams.add(eventType);
+            }
+            
+            if (String.isNotBlank(impactLevel)) {
+                query += ' AND Impact_Level__c = :impactLevel';
+                queryParams.add(impactLevel);
+            }
+            
+            // Date range filter
+            if (String.isNotBlank(dateRange)) {
+                switch on dateRange {
+                    when 'TODAY' {
+                        query += ' AND Event_Date__c = TODAY';
+                    }
+                    when 'THIS_WEEK' {
+                        query += ' AND Event_Date__c = THIS_WEEK';
+                    }
+                    when 'THIS_MONTH' {
+                        query += ' AND Event_Date__c = THIS_MONTH';
+                    }
+                    when 'LAST_30_DAYS' {
+                        query += ' AND Event_Date__c = LAST_N_DAYS:30';
+                    }
+                }
+            }
+            
+            query += ' ORDER BY Event_Date__c DESC LIMIT :limitSize OFFSET :offset';
+            
+            // Execute query
+            List<CEM_Corporate_Event__c> events = Database.query(query);
+            
+            // Get total count for pagination
+            String countQuery = query.substring(0, query.indexOf('ORDER BY'));
+            countQuery = 'SELECT COUNT() FROM CEM_Corporate_Event__c WHERE Account__c = :accountId';
+            // Add same filters for count
+            Integer totalCount = Database.countQuery(countQuery);
+            
+            EventsResultWrapper result = new EventsResultWrapper();
+            result.events = events;
+            result.totalCount = totalCount;
+            result.hasMore = (offset + limitSize) < totalCount;
+            
+            return result;
+            
+        } catch (Exception e) {
+            CEMLogService.logError(CLASS_NAME, 'getCorporateEvents', e);
+            throw new AuraHandledException('Error retrieving corporate events: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Update monitoring settings for an account
+     * @param accountId The Salesforce Account ID
+     * @param settingsData JSON string containing settings data
+     * @return Success message
+     */
+    @AuraEnabled
+    public static String updateMonitoringSettings(Id accountId, String settingsData) {
+        try {
+            // Security check
+            if (!Schema.sObjectType.CEM_Monitor_Setting__c.isUpdateable()) {
+                throw new SecurityException('Insufficient permissions to update monitoring settings');
+            }
+            
+            Map<String, Object> settings = (Map<String, Object>) JSON.deserializeUntyped(settingsData);
+            
+            // Get or create monitoring setting
+            List<CEM_Monitor_Setting__c> existingSettings = [
+                SELECT Id FROM CEM_Monitor_Setting__c WHERE Account__c = :accountId LIMIT 1
+            ];
+            
+            CEM_Monitor_Setting__c monitorSetting;
+            if (existingSettings.isEmpty()) {
+                monitorSetting = new CEM_Monitor_Setting__c();
+                monitorSetting.Account__c = accountId;
+            } else {
+                monitorSetting = existingSettings[0];
+            }
+            
+            // Update fields from settings data
+            if (settings.containsKey('monitorActive')) {
+                monitorSetting.Monitor_Active__c = (Boolean) settings.get('monitorActive');
+            }
+            
+            if (settings.containsKey('monitoringFrequency')) {
+                monitorSetting.Monitoring_Frequency__c = (String) settings.get('monitoringFrequency');
+            }
+            
+            if (settings.containsKey('trackDirectorChanges')) {
+                monitorSetting.Track_Director_Changes__c = (Boolean) settings.get('trackDirectorChanges');
+            }
+            
+            if (settings.containsKey('trackAddressChanges')) {
+                monitorSetting.Track_Address_Changes__c = (Boolean) settings.get('trackAddressChanges');
+            }
+            
+            if (settings.containsKey('trackStatusChanges')) {
+                monitorSetting.Track_Status_Changes__c = (Boolean) settings.get('trackStatusChanges');
+            }
+            
+            if (settings.containsKey('alertRecipients')) {
+                monitorSetting.Alert_Recipients__c = (String) settings.get('alertRecipients');
+            }
+            
+            upsert monitorSetting;
+            
+            // Trigger immediate check if monitoring was activated
+            if (monitorSetting.Monitor_Active__c) {
+                CEMAsyncProcessor.processAccountMonitoring(accountId);
+            }
+            
+            return 'Monitoring settings updated successfully';
+            
+        } catch (Exception e) {
+            CEMLogService.logError(CLASS_NAME, 'updateMonitoringSettings', e);
+            throw new AuraHandledException('Error updating monitoring settings: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Process corporate event action (acknowledge, dismiss, escalate)
+     * @param eventId The Corporate Event ID
+     * @param action The action to perform
+     * @param notes Optional notes for the action
+     * @return Success message
+     */
+    @AuraEnabled
+    public static String processEventAction(Id eventId, String action, String notes) {
+        try {
+            // Security check
+            if (!Schema.sObjectType.CEM_Corporate_Event__c.isUpdateable()) {
+                throw new SecurityException('Insufficient permissions to update events');
+            }
+            
+            CEM_Corporate_Event__c event = [
+                SELECT Id, Status__c, Account__c, Event_Type__c, Impact_Level__c
+                FROM CEM_Corporate_Event__c 
+                WHERE Id = :eventId 
+                LIMIT 1
+            ];
+            
+            switch on action.toLowerCase() {
+                when 'acknowledge' {
+                    event.Status__c = 'Acknowledged';
+                    event.Assigned_To__c = UserInfo.getUserId();
+                }
+                when 'dismiss' {
+                    event.Status__c = 'Dismissed';
+                }
+                when 'escalate' {
+                    event.Status__c = 'Escalated';
+                    event.Impact_Level__c = 'High';
+                    // Send escalation notification
+                    NotificationService.sendEscalationAlert(event);
+                }
+                when 'resolve' {
+                    event.Status__c = 'Resolved';
+                }
+                when else {
+                    throw new IllegalArgumentException('Invalid action: ' + action);
+                }
+            }
+            
+            if (String.isNotBlank(notes)) {
+                event.Notes__c = (event.Notes__c == null ? '' : event.Notes__c + '\n') + 
+                                DateTime.now().format() + ' - ' + UserInfo.getName() + ': ' + notes;
+            }
+            
+            update event;
+            
+            // Log the action
+            CEMLogService.logAction('Event Action', eventId, action, notes);
+            
+            return 'Event ' + action + ' successfully';
+            
+        } catch (Exception e) {
+            CEMLogService.logError(CLASS_NAME, 'processEventAction', e);
+            throw new AuraHandledException('Error processing event action: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Get corporate relationship data for visualization
+     * @param accountId The Salesforce Account ID
+     * @return RelationshipDataWrapper containing relationship hierarchy
+     */
+    @AuraEnabled(cacheable=true)
+    public static RelationshipDataWrapper getCorporateStructure(Id accountId) {
+        try {
+            // Security check
+            if (!Schema.sObjectType.CEM_Corporate_Relationship__c.isAccessible()) {
+                throw new SecurityException('Insufficient permissions to access relationship data');
+            }
+            
+            // Get the main account
+            Account mainAccount = [
+                SELECT Id, Name, Companies_House_Number__c
+                FROM Account 
+                WHERE Id = :accountId 
+                LIMIT 1
+            ];
+            
+            RelationshipDataWrapper data = new RelationshipDataWrapper();
+            data.mainCompany = new CompanyNode();
+            data.mainCompany.id = mainAccount.Id;
+            data.mainCompany.name = mainAccount.Name;
+            data.mainCompany.companyNumber = mainAccount.Companies_House_Number__c;
+            
+            // Get parent relationships
+            data.parents = getRelatedCompanies(accountId, 'Parent');
+            
+            // Get subsidiary relationships
+            data.subsidiaries = getRelatedCompanies(accountId, 'Subsidiary');
+            
+            // Get sister company relationships
+            data.sisters = getRelatedCompanies(accountId, 'Sister');
+            
+            return data;
+            
+        } catch (Exception e) {
+            CEMLogService.logError(CLASS_NAME, 'getCorporateStructure', e);
+            throw new AuraHandledException('Error retrieving corporate structure: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Trigger manual data refresh for an account
+     * @param accountId The Salesforce Account ID
+     * @return Success message
+     */
+    @AuraEnabled
+    public static String triggerManualRefresh(Id accountId) {
+        try {
+            // Security check
+            if (!Schema.sObjectType.CEM_Monitor_Setting__c.isAccessible()) {
+                throw new SecurityException('Insufficient permissions to trigger refresh');
+            }
+            
+            // Verify account has monitoring enabled
+            List<CEM_Monitor_Setting__c> settings = [
+                SELECT Id, External_Company_ID__c, Monitor_Active__c
+                FROM CEM_Monitor_Setting__c 
+                WHERE Account__c = :accountId 
+                AND Monitor_Active__c = true
+                LIMIT 1
+            ];
+            
+            if (settings.isEmpty()) {
+                throw new IllegalArgumentException('Monitoring is not enabled for this account');
+            }
+            
+            // Queue the refresh job
+            CEMAsyncProcessor.processAccountMonitoring(accountId);
+            
+            // Update last check date
+            CEM_Monitor_Setting__c setting = settings[0];
+            setting.Last_Check_Date__c = DateTime.now();
+            update setting;
+            
+            return 'Data refresh initiated successfully';
+            
+        } catch (Exception e) {
+            CEMLogService.logError(CLASS_NAME, 'triggerManualRefresh', e);
+            throw new AuraHandledException('Error triggering refresh: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Get API health status and usage metrics
+     * @return APIHealthWrapper containing status information
+     */
+    @AuraEnabled(cacheable=true)
+    public static APIHealthWrapper getAPIHealthStatus() {
+        try {
+            APIHealthWrapper health = new APIHealthWrapper();
+            
+            // Check Companies House API
+            health.companiesHouseStatus = CEMAPIHealthService.checkCompaniesHouseStatus();
+            
+            // Check The Gazette API
+            health.gazetteStatus = CEMAPIHealthService.checkGazetteStatus();
+            
+            // Check Einstein Platform
+            health.einsteinStatus = CEMAPIHealthService.checkEinsteinStatus();
+            
+            // Get today's usage metrics
+            health.dailyUsage = CEMAPIHealthService.getDailyUsageMetrics();
+            
+            // Get rate limit status
+            health.rateLimitStatus = CEMAPIHealthService.getRateLimitStatus();
+            
+            return health;
+            
+        } catch (Exception e) {
+            CEMLogService.logError(CLASS_NAME, 'getAPIHealthStatus', e);
+            throw new AuraHandledException('Error retrieving API health status: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Search for companies using Companies House API
+     * @param searchTerm The company name or number to search for
+     * @param limitSize Maximum number of results to return
+     * @return List of CompanySearchResult
+     */
+    @AuraEnabled
+    public static List<CompanySearchResult> searchCompanies(String searchTerm, Integer limitSize) {
+        try {
+            if (String.isBlank(searchTerm)) {
+                throw new IllegalArgumentException('Search term cannot be empty');
+            }
+            
+            limitSize = limitSize == null ? 10 : Math.min(limitSize, 20);
+            
+            // Use Companies House service to search
+            CompaniesHouseService service = new CompaniesHouseService();
+            return service.searchCompanies(searchTerm, limitSize);
+            
+        } catch (Exception e) {
+            CEMLogService.logError(CLASS_NAME, 'searchCompanies', e);
+            throw new AuraHandledException('Error searching companies: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Get event configuration options for the UI
+     * @return EventConfigurationWrapper containing available options
+     */
+    @AuraEnabled(cacheable=true)
+    public static EventConfigurationWrapper getEventConfiguration() {
+        try {
+            EventConfigurationWrapper config = new EventConfigurationWrapper();
+            
+            // Get event types from schema
+            Schema.DescribeFieldResult eventTypeField = 
+                CEM_Corporate_Event__c.Event_Type__c.getDescribe();
+            config.eventTypes = new List<PicklistOption>();
+            
+            for (Schema.PicklistEntry entry : eventTypeField.getPicklistValues()) {
+                if (entry.isActive()) {
+                    config.eventTypes.add(new PicklistOption(entry.getLabel(), entry.getValue()));
+                }
+            }
+            
+            // Get impact levels
+            Schema.DescribeFieldResult impactField = 
+                CEM_Corporate_Event__c.Impact_Level__c.getDescribe();
+            config.impactLevels = new List<PicklistOption>();
+            
+            for (Schema.PicklistEntry entry : impactField.getPicklistValues()) {
+                if (entry.isActive()) {
+                    config.impactLevels.add(new PicklistOption(entry.getLabel(), entry.getValue()));
+                }
+            }
+            
+            // Get monitoring frequencies
+            Schema.DescribeFieldResult frequencyField = 
+                CEM_Monitor_Setting__c.Monitoring_Frequency__c.getDescribe();
+            config.monitoringFrequencies = new List<PicklistOption>();
+            
+            for (Schema.PicklistEntry entry : frequencyField.getPicklistValues()) {
+                if (entry.isActive()) {
+                    config.monitoringFrequencies.add(new PicklistOption(entry.getLabel(), entry.getValue()));
+                }
+            }
+            
+            return config;
+            
+        } catch (Exception e) {
+            CEMLogService.logError(CLASS_NAME, 'getEventConfiguration', e);
+            throw new AuraHandledException('Error retrieving configuration: ' + e.getMessage());
+        }
+    }
+    
+    // HELPER METHODS
+    
+    /**
+     * @description Get related companies for relationship mapping
+     * @param accountId The main account ID
+     * @param relationshipType The type of relationship to fetch
+     * @return List of CompanyNode objects
+     */
+    private static List<CompanyNode> getRelatedCompanies(Id accountId, String relationshipType) {
+        List<CompanyNode> companies = new List<CompanyNode>();
+        
+        String parentField = relationshipType == 'Parent' ? 'Child_Account__c' : 'Parent_Account__c';
+        String childField = relationshipType == 'Parent' ? 'Parent_Account__c' : 'Child_Account__c';
+        
+        String query = 'SELECT ' + childField + ', ' + childField + '.Name, ' + 
+                      childField + '.Companies_House_Number__c, Ownership_Percentage__c, ' +
+                      'Relationship_Type__c, Status__c ' +
+                      'FROM CEM_Corporate_Relationship__c ' +
+                      'WHERE ' + parentField + ' = :accountId ' +
+                      'AND Status__c = \'Active\' ' +
+                      'AND Relationship_Type__c = :relationshipType';
+        
+        List<CEM_Corporate_Relationship__c> relationships = Database.query(query);
+        
+        for (CEM_Corporate_Relationship__c rel : relationships) {
+            CompanyNode node = new CompanyNode();
+            if (relationshipType == 'Parent') {
+                node.id = rel.Parent_Account__c;
+                node.name = rel.Parent_Account__r.Name;
+                node.companyNumber = rel.Parent_Account__r.Companies_House_Number__c;
+            } else {
+                node.id = rel.Child_Account__c;
+                node.name = rel.Child_Account__r.Name;
+                node.companyNumber = rel.Child_Account__r.Companies_House_Number__c;
+            }
+            node.ownershipPercentage = rel.Ownership_Percentage__c;
+            node.relationshipType = rel.Relationship_Type__c;
+            companies.add(node);
+        }
+        
+        return companies;
+    }
+    
+    // WRAPPER CLASSES
+    
+    /**
+     * @description Wrapper class for monitoring overview data
+     */
+    public class MonitoringOverviewWrapper {
+        @AuraEnabled public Account account { get; set; }
+        @AuraEnabled public CEM_Monitor_Setting__c monitoringSetting { get; set; }
+        @AuraEnabled public List<CEM_Corporate_Event__c> recentEvents { get; set; }
+        @AuraEnabled public Integer totalEvents { get; set; }
+        @AuraEnabled public Integer highPriorityEvents { get; set; }
+        @AuraEnabled public Integer eventsThisMonth { get; set; }
+        
+        public MonitoringOverviewWrapper() {
+            this.recentEvents = new List<CEM_Corporate_Event__c>();
+            this.totalEvents = 0;
+            this.highPriorityEvents = 0;
+            this.eventsThisMonth = 0;
+        }
+    }
+    
+    /**
+     * @description Wrapper class for events query results
+     */
+    public class EventsResultWrapper {
+        @AuraEnabled public List<CEM_Corporate_Event__c> events { get; set; }
+        @AuraEnabled public Integer totalCount { get; set; }
+        @AuraEnabled public Boolean hasMore { get; set; }
+        
+        public EventsResultWrapper() {
+            this.events = new List<CEM_Corporate_Event__c>();
+            this.totalCount = 0;
+            this.hasMore = false;
+        }
+    }
+    
+    /**
+     * @description Wrapper class for relationship data visualization
+     */
+    public class RelationshipDataWrapper {
+        @AuraEnabled public CompanyNode mainCompany { get; set; }
+        @AuraEnabled public List<CompanyNode> parents { get; set; }
+        @AuraEnabled public List<CompanyNode> subsidiaries { get; set; }
+        @AuraEnabled public List<CompanyNode> sisters { get; set; }
+        
+        public RelationshipDataWrapper() {
+            this.parents = new List<CompanyNode>();
+            this.subsidiaries = new List<CompanyNode>();
+            this.sisters = new List<CompanyNode>();
+        }
+    }
+    
+    /**
+     * @description Company node for relationship visualization
+     */
+    public class CompanyNode {
+        @AuraEnabled public Id id { get; set; }
+        @AuraEnabled public String name { get; set; }
+        @AuraEnabled public String companyNumber { get; set; }
+        @AuraEnabled public Decimal ownershipPercentage { get; set; }
+        @AuraEnabled public String relationshipType { get; set; }
+    }
+    
+    /**
+     * @description API health status wrapper
+     */
+    public class APIHealthWrapper {
+        @AuraEnabled public String companiesHouseStatus { get; set; }
+        @AuraEnabled public String gazetteStatus { get; set; }
+        @AuraEnabled public String einsteinStatus { get; set; }
+        @AuraEnabled public Map<String, Integer> dailyUsage { get; set; }
+        @AuraEnabled public Map<String, Object> rateLimitStatus { get; set; }
+        
+        public APIHealthWrapper() {
+            this.dailyUsage = new Map<String, Integer>();
+            this.rateLimitStatus = new Map<String, Object>();
+        }
+    }
+    
+    /**
+     * @description Company search result
+     */
+    public class CompanySearchResult {
+        @AuraEnabled public String companyNumber { get; set; }
+        @AuraEnabled public String companyName { get; set; }
+        @AuraEnabled public String companyStatus { get; set; }
+        @AuraEnabled public String companyType { get; set; }
+        @AuraEnabled public String registeredOffice { get; set; }
+        @AuraEnabled public Date incorporationDate { get; set; }
+    }
+    
+    /**
+     * @description Event configuration options
+     */
+    public class EventConfigurationWrapper {
+        @AuraEnabled public List<PicklistOption> eventTypes { get; set; }
+        @AuraEnabled public List<PicklistOption> impactLevels { get; set; }
+        @AuraEnabled public List<PicklistOption> monitoringFrequencies { get; set; }
+        
+        public EventConfigurationWrapper() {
+            this.eventTypes = new List<PicklistOption>();
+            this.impactLevels = new List<PicklistOption>();
+            this.monitoringFrequencies = new List<PicklistOption>();
+        }
+    }
+    
+    /**
+     * @description Picklist option for UI components
+     */
+    public class PicklistOption {
+        @AuraEnabled public String label { get; set; }
+        @AuraEnabled public String value { get; set; }
+        
+        public PicklistOption(String label, String value) {
+            this.label = label;
+            this.value = value;
+        }
+    }
+    
+    // EXCEPTION CLASSES
+    
+    /**
+     * @description Custom security exception
+     */
+    public class SecurityException extends Exception {}
+}

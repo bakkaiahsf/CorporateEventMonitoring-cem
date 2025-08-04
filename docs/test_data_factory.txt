@@ -1,0 +1,274 @@
+/**
+ * @description Test data factory for Corporate Event Monitor
+ * @author CEM Development Team
+ * @version 1.0
+ */
+@isTest
+public class CEMTestDataFactory {
+    
+    /**
+     * @description Create sample accounts with Companies House numbers
+     * @param numAccounts Number of accounts to create
+     * @return List of created accounts
+     */
+    public static List<Account> createSampleAccounts(Integer numAccounts) {
+        List<Account> accounts = new List<Account>();
+        
+        for (Integer i = 0; i < numAccounts; i++) {
+            Account acc = new Account(
+                Name = 'Sample Company ' + (i + 1),
+                Companies_House_Number__c = String.valueOf(10000000 + i).leftPad(8, '0'),
+                CEM_Monitor_Status__c = 'Active',
+                CEM_Risk_Score__c = Math.random(),
+                CEM_Risk_Rating__c = i % 3 == 0 ? 'High' : (i % 3 == 1 ? 'Medium' : 'Low'),
+                Industry = getRandomIndustry(),
+                BillingCountry = 'United Kingdom',
+                BillingCity = 'London',
+                BillingStreet = (i + 1) + ' Sample Street',
+                BillingPostalCode = 'SW1A ' + String.valueOf(i + 1).leftPad(3, '0')
+            );
+            accounts.add(acc);
+        }
+        
+        insert accounts;
+        return accounts;
+    }
+    
+    /**
+     * @description Create monitor settings for accounts
+     * @param accounts List of accounts to create settings for
+     * @return List of created monitor settings
+     */
+    public static List<CEM_Monitor_Setting__c> createMonitorSettings(List<Account> accounts) {
+        List<CEM_Monitor_Setting__c> settings = new List<CEM_Monitor_Setting__c>();
+        
+        for (Account acc : accounts) {
+            CEM_Monitor_Setting__c setting = new CEM_Monitor_Setting__c(
+                Account__c = acc.Id,
+                Monitor_Active__c = true,
+                Monitor_Type__c = 'Standard',
+                Monitoring_Frequency__c = 'Daily',
+                External_Company_ID__c = acc.Companies_House_Number__c,
+                Track_Director_Changes__c = true,
+                Track_Address_Changes__c = true,
+                Track_Status_Changes__c = true,
+                Track_Ownership_Changes__c = false,
+                Alert_Recipients__c = 'admin@samplecompany.com',
+                Data_Sources__c = 'Companies House;The Gazette',
+                Risk_Level__c = 'Medium',
+                Last_Check_Date__c = DateTime.now().addDays(-1),
+                Next_Check_Date__c = DateTime.now().addHours(1)
+            );
+            settings.add(setting);
+        }
+        
+        insert settings;
+        return settings;
+    }
+    
+    /**
+     * @description Create sample corporate events
+     * @param accounts List of accounts to create events for
+     * @param eventsPerAccount Number of events per account
+     * @return List of created events
+     */
+    public static List<CEM_Corporate_Event__c> createCorporateEvents(List<Account> accounts, Integer eventsPerAccount) {
+        List<CEM_Corporate_Event__c> events = new List<CEM_Corporate_Event__c>();
+        
+        List<String> eventTypes = new List<String>{
+            'Director Appointment', 'Director Resignation', 'Address Change', 
+            'Name Change', 'Status Change', 'Secretary Change'
+        };
+        
+        List<String> impactLevels = new List<String>{'Low', 'Medium', 'High'};
+        List<String> statuses = new List<String>{'New', 'Acknowledged', 'In Review', 'Actioned'};
+        
+        for (Account acc : accounts) {
+            for (Integer i = 0; i < eventsPerAccount; i++) {
+                String eventType = eventTypes[Math.mod(Math.abs(Crypto.getRandomInteger()), eventTypes.size())];
+                String impactLevel = impactLevels[Math.mod(Math.abs(Crypto.getRandomInteger()), impactLevels.size())];
+                String status = statuses[Math.mod(Math.abs(Crypto.getRandomInteger()), statuses.size())];
+                
+                CEM_Corporate_Event__c event = new CEM_Corporate_Event__c(
+                    Account__c = acc.Id,
+                    Event_Type__c = eventType,
+                    Event_Date__c = Date.today().addDays(-Math.mod(Math.abs(Crypto.getRandomInteger()), 30)),
+                    Detection_Date__c = DateTime.now().addDays(-Math.mod(Math.abs(Crypto.getRandomInteger()), 30)),
+                    Event_Description__c = generateEventDescription(eventType, acc.Name),
+                    Impact_Level__c = impactLevel,
+                    Status__c = status,
+                    Data_Source__c = 'Companies House',
+                    Confidence_Score__c = 0.8 + (Math.random() * 0.2), // 0.8 to 1.0
+                    External_Reference__c = 'REF-' + String.valueOf(Math.abs(Crypto.getRandomInteger())).left(6)
+                );
+                events.add(event);
+            }
+        }
+        
+        insert events;
+        return events;
+    }
+    
+    /**
+     * @description Create sample contacts with corporate roles
+     * @param accounts List of accounts to create contacts for
+     * @param contactsPerAccount Number of contacts per account
+     * @return List of created contacts
+     */
+    public static List<Contact> createCorporateContacts(List<Account> accounts, Integer contactsPerAccount) {
+        List<Contact> contacts = new List<Contact>();
+        
+        List<String> roles = new List<String>{'Director', 'Secretary', 'PSC', 'Shareholder'};
+        List<String> firstNames = new List<String>{'John', 'Jane', 'Michael', 'Sarah', 'David', 'Emma', 'James', 'Lisa'};
+        List<String> lastNames = new List<String>{'Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis'};
+        
+        for (Account acc : accounts) {
+            for (Integer i = 0; i < contactsPerAccount; i++) {
+                String firstName = firstNames[Math.mod(Math.abs(Crypto.getRandomInteger()), firstNames.size())];
+                String lastName = lastNames[Math.mod(Math.abs(Crypto.getRandomInteger()), lastNames.size())];
+                String role = roles[Math.mod(Math.abs(Crypto.getRandomInteger()), roles.size())];
+                
+                Contact con = new Contact(
+                    AccountId = acc.Id,
+                    FirstName = firstName,
+                    LastName = lastName,
+                    Email = firstName.toLowerCase() + '.' + lastName.toLowerCase() + '@' + acc.Name.toLowerCase().replace(' ', '') + '.com',
+                    Corporate_Role__c = role,
+                    Role_Start_Date__c = Date.today().addDays(-Math.mod(Math.abs(Crypto.getRandomInteger()), 365)),
+                    Companies_House_ID__c = 'CHD-' + String.valueOf(Math.abs(Crypto.getRandomInteger())).left(8)
+                );
+                contacts.add(con);
+            }
+        }
+        
+        insert contacts;
+        return contacts;
+    }
+    
+    /**
+     * @description Create sample corporate relationships
+     * @param accounts List of accounts for creating relationships
+     * @return List of created relationships
+     */
+    public static List<CEM_Corporate_Relationship__c> createCorporateRelationships(List<Account> accounts) {
+        List<CEM_Corporate_Relationship__c> relationships = new List<CEM_Corporate_Relationship__c>();
+        
+        if (accounts.size() < 2) return relationships;
+        
+        List<String> relationshipTypes = new List<String>{'Subsidiary', 'Parent', 'Sister', 'Associate'};
+        
+        // Create some relationships between accounts
+        for (Integer i = 0; i < accounts.size() - 1 && i < 5; i++) {
+            String relType = relationshipTypes[Math.mod(i, relationshipTypes.size())];
+            
+            CEM_Corporate_Relationship__c rel = new CEM_Corporate_Relationship__c(
+                Parent_Account__c = accounts[i].Id,
+                Child_Account__c = accounts[i + 1].Id,
+                Relationship_Type__c = relType,
+                Ownership_Percentage__c = 25 + (Math.random() * 75), // 25% to 100%
+                Relationship_Start__c = Date.today().addDays(-Math.mod(Math.abs(Crypto.getRandomInteger()), 1000)),
+                Status__c = 'Active',
+                Legal_Basis__c = 'Share Ownership',
+                Data_Source__c = 'Companies House',
+                Confidence_Level__c = 'High',
+                Last_Verified__c = Date.today().addDays(-Math.mod(Math.abs(Crypto.getRandomInteger()), 30))
+            );
+            relationships.add(rel);
+        }
+        
+        insert relationships;
+        return relationships;
+    }
+    
+    /**
+     * @description Create complete sample data set for demonstration
+     * @return Map containing all created records
+     */
+    public static Map<String, List<SObject>> createCompleteDataSet() {
+        Map<String, List<SObject>> dataSet = new Map<String, List<SObject>>();
+        
+        // Create accounts
+        List<Account> accounts = createSampleAccounts(10);
+        dataSet.put('accounts', accounts);
+        
+        // Create monitor settings
+        List<CEM_Monitor_Setting__c> settings = createMonitorSettings(accounts);
+        dataSet.put('settings', settings);
+        
+        // Create events
+        List<CEM_Corporate_Event__c> events = createCorporateEvents(accounts, 3);
+        dataSet.put('events', events);
+        
+        // Create contacts
+        List<Contact> contacts = createCorporateContacts(accounts, 2);
+        dataSet.put('contacts', contacts);
+        
+        // Create relationships
+        List<CEM_Corporate_Relationship__c> relationships = createCorporateRelationships(accounts);
+        dataSet.put('relationships', relationships);
+        
+        return dataSet;
+    }
+    
+    /**
+     * @description Setup global settings for testing
+     */
+    public static void setupGlobalSettings() {
+        CEM_Global_Settings__c settings = new CEM_Global_Settings__c(
+            Enable_Real_Time_Monitoring__c = false,
+            Daily_API_Limit__c = 1000,
+            Default_Alert_Recipients__c = 'admin@testcompany.com',
+            Enable_AI_Classification__c = true,
+            Confidence_Threshold__c = 0.7
+        );
+        upsert settings;
+        
+        CEM_API_Config__c apiConfig = new CEM_API_Config__c(
+            Name = 'CompaniesHouse',
+            API_Key__c = 'test-api-key-12345',
+            Base_URL__c = 'https://api.company-information.service.gov.uk',
+            Rate_Limit_Per_Minute__c = 600,
+            Is_Active__c = true
+        );
+        upsert apiConfig;
+    }
+    
+    // HELPER METHODS
+    
+    /**
+     * @description Generate realistic event descriptions
+     */
+    private static String generateEventDescription(String eventType, String companyName) {
+        switch on eventType {
+            when 'Director Appointment' {
+                return 'New director appointed to the board of ' + companyName + '. Filed with Companies House on ' + Date.today().format();
+            }
+            when 'Director Resignation' {
+                return 'Director resignation filed for ' + companyName + '. Effective date: ' + Date.today().format();
+            }
+            when 'Address Change' {
+                return 'Registered office address changed for ' + companyName + '. New address filed with Companies House.';
+            }
+            when 'Name Change' {
+                return 'Company name change filed for ' + companyName + '. Awaiting confirmation from Companies House.';
+            }
+            when 'Status Change' {
+                return 'Company status update for ' + companyName + '. Status changed to active following filing.';
+            }
+            when else {
+                return 'Corporate event detected for ' + companyName + '. Type: ' + eventType + '. Source: Companies House API.';
+            }
+        }
+    }
+    
+    /**
+     * @description Get random industry for account creation
+     */
+    private static String getRandomIndustry() {
+        List<String> industries = new List<String>{
+            'Financial Services', 'Technology', 'Healthcare', 'Manufacturing', 
+            'Retail', 'Construction', 'Professional Services', 'Real Estate'
+        };
+        return industries[Math.mod(Math.abs(Crypto.getRandomInteger()), industries.size())];
+    }
+}

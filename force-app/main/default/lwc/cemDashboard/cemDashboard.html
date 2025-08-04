@@ -1,0 +1,138 @@
+<template>
+    <div class="cem-dashboard">
+        <lightning-card title="Corporate Event Monitor Dashboard" icon-name="standard:dashboard">
+            <div class="slds-p-around_medium">
+                
+                <!-- Overview Cards -->
+                <div class="slds-grid slds-wrap slds-gutters_medium">
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-4">
+                        <div class="metric-card">
+                            <div class="metric-value">{totalEvents}</div>
+                            <div class="metric-label">Total Events</div>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-4">
+                        <div class="metric-card high-priority">
+                            <div class="metric-value">{highPriorityEvents}</div>
+                            <div class="metric-label">High Priority</div>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-4">
+                        <div class="metric-card">
+                            <div class="metric-value">{monitoringStatus}</div>
+                            <div class="metric-label">Monitor Status</div>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-4">
+                        <div class="metric-card">
+                            <div class="metric-value">{lastCheckDate}</div>
+                            <div class="metric-label">Last Check</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Events Section -->
+                <div class="slds-m-top_large">
+                    <div class="slds-grid slds-gutters_medium">
+                        <div class="slds-col slds-size_1-of-1 slds-large-size_2-of-3">
+                            <lightning-card title="Recent Events" icon-name="standard:event">
+                                <div slot="actions">
+                                    <lightning-button 
+                                        label="Refresh" 
+                                        onclick={handleRefresh}
+                                        variant="neutral">
+                                    </lightning-button>
+                                </div>
+                                <div class="slds-p-around_medium">
+                                    <template if:true={recentEvents}>
+                                        <template for:each={recentEvents} for:item="event">
+                                            <div key={event.Id} class="event-item">
+                                                <div class="slds-grid slds-grid_align-spread">
+                                                    <div class="slds-col">
+                                                        <div class="event-type">{event.Event_Type__c}</div>
+                                                        <div class="event-date">{event.Event_Date__c}</div>
+                                                    </div>
+                                                    <div class="slds-col slds-no-flex">
+                                                        <lightning-badge 
+                                                            label={event.Impact_Level__c}
+                                                            class={event.impactClass}>
+                                                        </lightning-badge>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </template>
+                                    <template if:false={recentEvents}>
+                                        <div class="slds-text-align_center slds-p-vertical_large">
+                                            <lightning-icon 
+                                                icon-name="utility:info" 
+                                                size="large" 
+                                                variant="inverse">
+                                            </lightning-icon>
+                                            <p class="slds-m-top_small">No recent events found</p>
+                                        </div>
+                                    </template>
+                                </div>
+                            </lightning-card>
+                        </div>
+
+                        <!-- Configuration Panel -->
+                        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                            <lightning-card title="Monitor Configuration" icon-name="standard:settings">
+                                <div class="slds-p-around_medium">
+                                    <div class="config-item">
+                                        <lightning-input 
+                                            type="toggle" 
+                                            label="Monitor Active"
+                                            checked={isMonitorActive}
+                                            onchange={handleMonitorToggle}>
+                                        </lightning-input>
+                                    </div>
+                                    
+                                    <div class="config-item">
+                                        <lightning-combobox
+                                            label="Monitoring Frequency"
+                                            value={monitoringFrequency}
+                                            options={frequencyOptions}
+                                            onchange={handleFrequencyChange}>
+                                        </lightning-combobox>
+                                    </div>
+
+                                    <div class="config-item">
+                                        <lightning-input 
+                                            label="Companies House Number"
+                                            value={companyNumber}
+                                            onchange={handleCompanyNumberChange}>
+                                        </lightning-input>
+                                    </div>
+
+                                    <div class="slds-m-top_medium">
+                                        <lightning-button 
+                                            label="Save Settings" 
+                                            onclick={handleSaveSettings}
+                                            variant="brand"
+                                            class="slds-m-right_small">
+                                        </lightning-button>
+                                        <lightning-button 
+                                            label="Test Connection" 
+                                            onclick={handleTestConnection}
+                                            variant="neutral">
+                                        </lightning-button>
+                                    </div>
+                                </div>
+                            </lightning-card>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </lightning-card>
+
+        <!-- Loading Spinner -->
+        <template if:true={isLoading}>
+            <lightning-spinner 
+                alternative-text="Loading..." 
+                size="medium">
+            </lightning-spinner>
+        </template>
+    </div>
+</template>

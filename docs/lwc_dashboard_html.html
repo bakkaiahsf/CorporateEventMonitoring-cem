@@ -1,0 +1,360 @@
+<!-- cemDashboard.html -->
+<template>
+    <!-- Loading Spinner -->
+    <template if:true={isLoading}>
+        <div class="slds-spinner_container">
+            <div role="status" class="slds-spinner slds-spinner_medium">
+                <span class="slds-assistive-text">Loading...</span>
+                <div class="slds-spinner__dot-a"></div>
+                <div class="slds-spinner__dot-b"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Error State -->
+    <template if:true={error}>
+        <div class="slds-box slds-theme_error slds-text-align_center">
+            <lightning-icon icon-name="utility:error" size="medium" variant="inverse"></lightning-icon>
+            <h3 class="slds-text-heading_medium slds-m-top_small">Error Loading Dashboard</h3>
+            <p class="slds-text-body_regular">{error.body.message}</p>
+        </div>
+    </template>
+
+    <!-- Main Dashboard Content -->
+    <template if:true={hasMonitoringData}>
+        <div class="cem-dashboard">
+            
+            <!-- Header Section -->
+            <div class="slds-grid slds-gutters slds-wrap slds-m-bottom_medium">
+                <div class="slds-col slds-size_1-of-1">
+                    <div class="slds-page-header">
+                        <div class="slds-page-header__row">
+                            <div class="slds-page-header__col-title">
+                                <div class="slds-media">
+                                    <div class="slds-media__figure">
+                                        <lightning-icon icon-name="custom:custom63" size="medium"></lightning-icon>
+                                    </div>
+                                    <div class="slds-media__body">
+                                        <div class="slds-page-header__name">
+                                            <div class="slds-page-header__name-title">
+                                                <h1>
+                                                    <span class="slds-page-header__title slds-truncate">
+                                                        Corporate Event Monitor
+                                                    </span>
+                                                </h1>
+                                            </div>
+                                        </div>
+                                        <p class="slds-page-header__name-meta">
+                                            {overviewData.account.Name}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="slds-page-header__col-actions">
+                                <div class="slds-page-header__controls">
+                                    <div class="slds-page-header__control">
+                                        <lightning-button 
+                                            variant="neutral" 
+                                            label="Configure" 
+                                            onclick={handleConfigureMonitoring}
+                                            icon-name="utility:settings">
+                                        </lightning-button>
+                                    </div>
+                                    <div class="slds-page-header__control">
+                                        <lightning-button 
+                                            variant="brand" 
+                                            label="Refresh Data" 
+                                            onclick={handleRefresh}
+                                            icon-name="utility:refresh"
+                                            disabled={isRefreshing}>
+                                        </lightning-button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics Section -->
+            <div class="slds-grid slds-gutters slds-wrap slds-m-bottom_large">
+                
+                <!-- Monitoring Status Card -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4">
+                    <article class="slds-card">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon 
+                                        icon-name="utility:monitor_and_devices" 
+                                        size="small"
+                                        class={monitoringStatusClass}>
+                                    </lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">
+                                        <span>Monitoring Status</span>
+                                    </h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div class="cem-metric">
+                                <div class={monitoringStatusClass}>
+                                    <span class="cem-metric-value">{monitoringStatus}</span>
+                                </div>
+                                <div class="cem-metric-label">
+                                    <template if:true={overviewData.monitoringSetting}>
+                                        Frequency: {overviewData.monitoringSetting.Monitoring_Frequency__c}
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Risk Score Card -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4">
+                    <article class="slds-card">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon 
+                                        icon-name="utility:risk" 
+                                        size="small"
+                                        class={riskScoreClass}>
+                                    </lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">
+                                        <span>Risk Score</span>
+                                    </h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div class="cem-metric">
+                                <div class={riskScoreClass}>
+                                    <span class="cem-metric-value">{formattedRiskScore}</span>
+                                </div>
+                                <div class="cem-metric-label">
+                                    {overviewData.account.CEM_Risk_Rating__c} Risk
+                                </div>
+                                <div class="cem-risk-bar">
+                                    <div class="cem-risk-progress" style={riskProgressStyle}></div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Recent Events Card -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4">
+                    <article class="slds-card">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon 
+                                        icon-name="utility:event" 
+                                        size="small">
+                                    </lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">
+                                        <span>Recent Events</span>
+                                    </h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div class="cem-metric">
+                                <div class="cem-events-summary">
+                                    <span class="cem-metric-value">{overviewData.eventsThisMonth}</span>
+                                </div>
+                                <div class="cem-metric-label">
+                                    This Month
+                                </div>
+                                <template if:true={hasHighPriorityEvents}>
+                                    <div class="cem-alert-indicator">
+                                        <lightning-icon icon-name="utility:warning" size="x-small" variant="warning"></lightning-icon>
+                                        {highPriorityEventCount} High Priority
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- API Health Card -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4">
+                    <article class="slds-card">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon 
+                                        icon-name="utility:connected_apps" 
+                                        size="small"
+                                        class={apiHealthClass}>
+                                    </lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">
+                                        <span>API Health</span>
+                                    </h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div class="cem-metric">
+                                <div class={apiHealthClass}>
+                                    <span class="cem-metric-value">{apiHealthSummary}</span>
+                                </div>
+                                <div class="cem-metric-label">
+                                    External Services
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Content Sections -->
+            <div class="slds-grid slds-gutters slds-wrap">
+                
+                <!-- Recent Events List -->
+                <div class="slds-col slds-size_1-of-1 slds-large-size_2-of-3">
+                    <article class="slds-card">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">
+                                        <span>Recent Corporate Events</span>
+                                    </h2>
+                                </div>
+                                <div class="slds-no-flex">
+                                    <lightning-button 
+                                        variant="neutral" 
+                                        label="View All" 
+                                        onclick={handleViewAllEvents}>
+                                    </lightning-button>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <template if:true={hasRecentEvents}>
+                                <div class="cem-events-list">
+                                    <template for:each={overviewData.recentEvents} for:item="event">
+                                        <div key={event.Id} class="cem-event-item">
+                                            <c-cem-event-card 
+                                                event={event}
+                                                show-actions="true"
+                                                onaction={handleEventAction}>
+                                            </c-cem-event-card>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template if:false={hasRecentEvents}>
+                                <div class="slds-text-align_center slds-p-vertical_large">
+                                    <lightning-icon 
+                                        icon-name="utility:info" 
+                                        size="medium" 
+                                        variant="inverse">
+                                    </lightning-icon>
+                                    <h3 class="slds-text-heading_small slds-m-top_small">
+                                        No Recent Events
+                                    </h3>
+                                    <p class="slds-text-body_regular">
+                                        No corporate events detected in the last 30 days.
+                                    </p>
+                                </div>
+                            </template>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Company Information & Quick Actions -->
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                    
+                    <!-- Company Information Card -->
+                    <article class="slds-card slds-m-bottom_medium">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">
+                                        <span>Company Information</span>
+                                    </h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <dl class="slds-list_horizontal slds-wrap">
+                                <dt class="slds-item_label slds-text-color_weak slds-truncate">Companies House Number:</dt>
+                                <dd class="slds-item_detail slds-truncate">
+                                    {overviewData.account.Companies_House_Number__c}
+                                </dd>
+                                <dt class="slds-item_label slds-text-color_weak slds-truncate">Last Event:</dt>
+                                <dd class="slds-item_detail slds-truncate">
+                                    {lastEventDate}
+                                </dd>
+                                <dt class="slds-item_label slds-text-color_weak slds-truncate">Total Events:</dt>
+                                <dd class="slds-item_detail slds-truncate">
+                                    {overviewData.totalEvents}
+                                </dd>
+                            </dl>
+                        </div>
+                    </article>
+
+                    <!-- Quick Actions Card -->
+                    <article class="slds-card">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">
+                                        <span>Quick Actions</span>
+                                    </h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div class="slds-button-group slds-button-group_list">
+                                <lightning-button 
+                                    variant="neutral" 
+                                    label="View Corporate Structure" 
+                                    icon-name="utility:hierarchy"
+                                    class="slds-m-bottom_x-small">
+                                </lightning-button>
+                                <lightning-button 
+                                    variant="neutral" 
+                                    label="Generate Report" 
+                                    icon-name="utility:file"
+                                    class="slds-m-bottom_x-small">
+                                </lightning-button>
+                                <lightning-button 
+                                    variant="neutral" 
+                                    label="Export Events" 
+                                    icon-name="utility:download"
+                                    class="slds-m-bottom_x-small">
+                                </lightning-button>
+                                <lightning-button 
+                                    variant="neutral" 
+                                    label="Schedule Alert" 
+                                    icon-name="utility:notification"
+                                    class="slds-m-bottom_x-small">
+                                </lightning-button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Configuration Panel (Modal) -->
+    <c-cem-configuration-panel 
+        record-id={recordId}
+        onclose={handleConfigurationClose}
+        onsave={handleConfigurationSave}>
+    </c-cem-configuration-panel>
+
+</template>

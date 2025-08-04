@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    
+    <!-- Custom Objects -->
+    <types>
+        <members>CEM_Monitor_Setting__c</members>
+        <members>CEM_Corporate_Event__c</members>
+        <members>CEM_Corporate_Relationship__c</members>
+        <members>CEM_Data_Snapshot__c</members>
+        <members>CEM_Audit_Log__c</members>
+        <members>CEM_Usage_Metric__c</members>
+        <name>CustomObject</name>
+    </types>
+    
+    <!-- Custom Fields on Standard Objects -->
+    <types>
+        <members>Account.CEM_Monitor_Status__c</members>
+        <members>Account.CEM_Risk_Score__c</members>
+        <members>Account.CEM_Risk_Rating__c</members>
+        <members>Account.CEM_Last_Event_Date__c</members>
+        <members>Account.Companies_House_Number__c</members>
+        <members>Account.CEM_Event_Count__c</members>
+        <members>Account.CEM_Last_Check_Date__c</members>
+        <members>Contact.Corporate_Role__c</members>
+        <members>Contact.Role_Start_Date__c</members>
+        <members>Contact.Role_End_Date__c</members>
+        <members>Contact.Share_Percentage__c</members>
+        <members>Contact.Companies_House_ID__c</members>
+        <members>Contact.Role_Status__c</members>
+        <name>CustomField</name>
+    </types>
+    
+    <!-- Apex Classes -->
+    <types>
+        <members>CEMController</members>
+        <members>CEMControllerTest</members>
+        <members>CompaniesHouseService</members>
+        <members>CompaniesHouseServiceTest</members>
+        <members>GazetteService</members>
+        <members>GazetteServiceTest</members>
+        <members>EventDetectionEngine</members>
+        <members>EventDetectionEngineTest</members>
+        <members>NotificationService</members>
+        <members>NotificationServiceTest</members>
+        <members>CEMScheduledJob</members>
+        <members>CEMScheduledJobTest</members>
+        <members>CEMBatchProcessor</members>
+        <members>CEMBatchProcessorTest</members>
+        <members>RiskScoringEngine</members>
+        <members>RiskScoringEngineTest</members>
+        <members>EinsteinPlatformService</members>
+        <members>EinsteinPlatformServiceTest</members>
+        <members>CEMAPITestUtility</members>
+        <members>CEMTestDataFactory</members>
+        <members>CEMInstallHandler</members>
+        <members>CEMUninstallHandler</members>
+        <members>CEMDataMigration</members>
+        <members>CEMSecurityService</members>
+        <members>CEMEventTriggerHandler</members>
+        <members>CEMAccountTriggerHandler</members>
+        <name>ApexClass</name>
+    </types>
+    
+    <!-- Triggers -->
+    <types>
+        <members>CEMEventTrigger</members>
+        <members>CEMAccountTrigger</members>
+        <members>CEMMonitorSettingTrigger</members>
+        <name>ApexTrigger</name>
+    </types>
+    
+    <!-- Lightning Web Components -->
+    <types>
+        <members>cemDashboard</members>
+        <members>cemEventsList</members>
+        <members>cemConfigurationPanel</members>
+        <members>cemRelationshipMapper</members>
+        <members>cemRiskIndicator</members>
+        <members>cemEventCard</members>
+        <members>cemNotificationPanel</members>
+        <members>cemAPIStatusIndicator</members>
+        <members>cemCompanySearch</members>
+        <members>cemAnalyticsDashboard</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    
+    <!-- Aura Components (if needed for backward compatibility) -->
+    <types>
+        <members>CEMDashboardContainer</members>
+        <members>CEMEventViewer</members>
+        <name>AuraDefinitionBundle</name>
+    </types>
+    
+    <!-- Custom Settings -->
+    <types>
+        <members>CEM_Global_Settings__c</members>
+        <members>CEM_API_Config__c</members>
+        <members>CEM_Notification_Settings__c</members>
+        <name>CustomSetting</name>
+    </types>
+    
+    <!-- Custom Metadata Types -->
+    <types>
+        <members>CEM_Event_Configuration__mdt</members>
+        <members>CEM_API_Endpoint__mdt</members>
+        <members>CEM_Notification_Template__mdt</members>
+        <name>CustomMetadata</name>
+    </types>
+    
+    <!-- Page Layouts -->
+    <types>
+        <members>Account-CEM Account Layout</members>
+        <members>Contact-CEM Contact Layout</members>
+        <members>CEM_Corporate_Event__c-CEM Event Layout</members>
+        <members>CEM_Monitor_Setting__c-CEM Monitor Layout</members>
+        <members>CEM_Corporate_Relationship__c-CEM Relationship Layout</members>
+        <name>Layout</name>
+    </types>
+    
+    <!-- Record Types -->
+    <types>
+        <members>CEM_Corporate_Event__c.Director_Change</members>
+        <members>CEM_Corporate_Event__c.Financial_Event</members>
+        <members>CEM_Corporate_Event__c.Legal_Event</members>
+        <members>CEM_Corporate_Event__c.Structural_Change</members>
+        <name>RecordType</name>
+    </types>
+    
+    <!-- Custom Tabs -->
+    <types>
+        <members>CEM_Dashboard</members>
+        <members>CEM_Corporate_Event__c</members>
+        <members>CEM_Monitor_Setting__c</members>
+        <members>CEM_Corporate_Relationship__c</members>
+        <members>CEM_Analytics</members>
+        <name>CustomTab</name>
+    </types>
+    
+    <!-- Lightning Applications -->
+    <types>
+        <members>Corporate_Event_Monitor</members>
+        <members>CEM_Admin_Console</members>
+        <name>CustomApplication</name>
+    </types>
+    
+    <!-- Permission Sets -->
+    <types>
+        <members>CEM_Admin</members>
+        <members>CEM_User</members>
+        <members>CEM_Viewer</members>
+        <members>CEM_API_User</members>
+        <name>PermissionSet</name>
+    </types>
+    
+    <!-- Profiles (if creating custom profiles) -->
+    <types>
+        <members>CEM Corporate Monitor User</members>
+        <name>Profile</name>
+    </types>
+    
+    <!-- Flows -->
+    <types>
+        <members>CEM_New_Account_Setup</members>
+        <members>CEM_Event_Processing</members>
+        <members>CEM_Automated_Risk_Assessment</members>
+        <members>CEM_Notification_Routing</members>
+        <name>Flow</name>
+    </types>
+    
+    <!-- Process Builder (if using legacy automation) -->
+    <types>
+        <members>CEM_Account_Monitor_Setup</members>
+        <members>CEM_Event_Escalation</members>
+        <name>Workflow</name>
+    </types>
+    
+    <!-- Email Templates -->
+    <types>
+        <members>CEM_Templates/CEM_Corporate_Event_Alert</members>
+        <members>CEM_Templates/CEM_Daily_Summary</members>
+        <members>CEM_Templates/CEM_Weekly_Report</members>
+        <members>CEM_Templates/CEM_Risk_Alert</members>
+        <members>CEM_Templates/CEM_Welcome_Email</members>
+        <name>EmailTemplate</name>
+    </types>
+    
+    <!-- Static Resources -->
+    <types>
+        <members>CEM_Icons</members>
+        <members>CEM_Styles</members>
+        <members>CEM_D3_Library</members>
+        <members>CEM_Chart_JS</members>
+        <members>CEM_Documentation</members>
+        <name>StaticResource</name>
+    </types>
+    
+    <!-- Remote Site Settings -->
+    <types>
+        <members>Companies_House_API</members>
+        <members>The_Gazette_API</members>
+        <members>Einstein_Platform_API</members>
+        <members>Slack_Webhook</members>
+        <members>Teams_Webhook</members>
+        <name>RemoteSiteSetting</name>
+    </types>
+    
+    <!-- Named Credentials -->
+    <types>
+        <members>Companies_House_API</members>
+        <members>The_Gazette_API</members>
+        <members>Einstein_Platform_Services</members>
+        <name>NamedCredential</name>
+    </types>
+    
+    <!-- External Data Sources -->
+    <types>
+        <members>Companies_House_External_Service</members>
+        <members>The_Gazette_External_Service</members>
+        <name>ExternalDataSource</name>
+    </types>
+    
+    <!-- Custom Labels -->
+    <types>
+        <members>CEM_Dashboard_Title</members>
+        <members>CEM_Events_List_Title</members>
+        <members>CEM_Configuration_Title</members>
+        <members>CEM_Risk_High</members>
+        <members>CEM_Risk_Medium</members>
+        <members>CEM_Risk_Low</members>
+        <members>CEM_Event_Director_Change</members>
+        <members>CEM_Event_Address_Change</members>
+        <members>CEM_Event_Status_Change</members>
+        <members>CEM_Event_Insolvency</members>
+        <members>CEM_API_Error_Message</members>
+        <members>CEM_Rate_Limit_Warning</members>
+        <name>CustomLabel</name>
+    </types>
+    
+    <!-- Lightning Pages -->
+    <types>
+        <members>CEM_Dashboard_Home</members>
+        <members>CEM_Account_Record_Page</members>
+        <members>CEM_Event_Record_Page</members>
+        <members>CEM_Analytics_Page</members>
+        <name>FlexiPage</name>
+    </types>
+    
+    <!-- Custom Object Translations -->
+    <types>
+        <members>CEM_Monitor_Setting__c-en_US</members>
+        <members>CEM_Corporate_Event__c-en_US</members>
+        <members>CEM_Corporate_Relationship__c-en_US</members>
+        <name>CustomObjectTranslation</name>
+    </types>
+    
+    <!-- Reports -->
+    <types>
+        <members>CEM_Reports/Corporate_Events_This_Month</members>
+        <members>CEM_Reports/High_Risk_Accounts</members>
+        <members>CEM_Reports/API_Usage_Summary</members>
+        <members>CEM_Reports/Director_Changes_Report</members>
+        <members>CEM_Reports/Monitoring_Coverage_Report</members>
+        <name>Report</name>
+    </types>
+    
+    <!-- Report Types -->
+    <types>
+        <members>Corporate_Events_with_Accounts</members>
+        <members>Monitor_Settings_with_Events</members>
+        <name>ReportType</name>
+    </types>
+    
+    <!-- Dashboards -->
+    <types>
+        <members>CEM_Executive_Dashboard</members>
+        <members>CEM_Operational_Dashboard</members>
+        <members>CEM_API_Health_Dashboard</members>
+        <name>Dashboard</name>
+    </types>
+    
+    <!-- List Views -->
+    <types>
+        <members>Account.CEM_Monitored_Accounts</members>
+        <members>Account.CEM_High_Risk_Accounts</members>
+        <members>CEM_Corporate_Event__c.Recent_Events</members>
+        <members>CEM_Corporate_Event__c.High_Impact_Events</members>
+        <members>CEM_Corporate_Event__c.Unprocessed_Events</members>
+        <name>ListView</name>
+    </types>
+    
+    <!-- Queue -->
+    <types>
+        <members>CEM_Event_Processing_Queue</members>
+        <members>CEM_High_Priority_Queue</members>
+        <name>Queue</name>
+    </types>
+    
+    <!-- Sharing Rules -->
+    <types>
+        <members>CEM_Corporate_Event__c.CEM_Team_Access</members>
+        <members>CEM_Monitor_Setting__c.CEM_Admin_Access</members>
+        <name>SharingRules</name>
+    </types>
+    
+    <!-- Field Sets -->
+    <types>
+        <members>Account.CEM_Monitoring_Fields</members>
+        <members>Contact.CEM_Corporate_Role_Fields</members>
+        <members>CEM_Corporate_Event__c.CEM_Event_Summary_Fields</members>
+        <name>FieldSet</name>
+    </types>
+    
+    <!-- Platform Events -->
+    <types>
+        <members>CEM_Event_Detected__e</members>
+        <members>CEM_Risk_Alert__e</members>
+        <members>CEM_API_Status__e</members>
+        <name>CustomObject</name>
+    </types>
+    
+    <!-- Big Objects -->
+    <types>
+        <members>CEM_Data_Snapshot__b</members>
+        <members>CEM_API_Log__b</members>
+        <name>CustomObject</name>
+    </types>
+    
+    <!-- Connected Apps (if creating OAuth apps) -->
+    <types>
+        <members>CEM_Mobile_App</members>
+        <members>CEM_API_Access</members>
+        <name>ConnectedApp</name>
+    </types>
+    
+    <!-- Compact Layouts -->
+    <types>
+        <members>Account.CEM_Account_Compact</members>
+        <members>CEM_Corporate_Event__c.CEM_Event_Compact</members>
+        <name>CompactLayout</name>
+    </types>
+    
+    <!-- Global Value Sets -->
+    <types>
+        <members>CEM_Event_Types</members>
+        <members>CEM_Risk_Levels</members>
+        <members>CEM_Corporate_Roles</members>
+        <name>GlobalValueSet</name>
+    </types>
+    
+    <!-- Duplicate Rules -->
+    <types>
+        <members>CEM_Corporate_Event_Duplicate_Rule</members>
+        <members>CEM_Monitor_Setting_Duplicate_Rule</members>
+        <name>DuplicateRule</name>
+    </types>
+    
+    <!-- Matching Rules -->
+    <types>
+        <members>CEM_Corporate_Event_Matching_Rule</members>
+        <members>CEM_Company_Matching_Rule</members>
+        <name>MatchingRule</name>
+    </types>
+    
+    <!-- Assignment Rules -->
+    <types>
+        <members>CEM_Corporate_Event__c.CEM_Event_Assignment</members>
+        <name>AssignmentRules</name>
+    </types>
+    
+    <!-- Auto Response Rules -->
+    <types>
+        <members>CEM_Corporate_Event__c.CEM_Auto_Response</members>
+        <name>AutoResponseRules</name>
+    </types>
+    
+    <!-- Escalation Rules -->
+    <types>
+        <members>CEM_Corporate_Event__c.CEM_Event_Escalation</members>
+        <name>EscalationRules</name>
+    </types>
+    
+    <!-- Validation Rules -->
+    <types>
+        <members>Account.CEM_Companies_House_Number_Format</members>
+        <members>CEM_Monitor_Setting__c.CEM_Valid_Configuration</members>
+        <members>CEM_Corporate_Event__c.CEM_Event_Date_Validation</members>
+        <name>ValidationRule</name>
+    </types>
+    
+    <!-- Workflow Rules -->
+    <types>
+        <members>CEM_Corporate_Event__c.CEM_High_Risk_Alert</members>
+        <members>CEM_Monitor_Setting__c.CEM_New_Monitor_Setup</members>
+        <name>WorkflowRule</name>
+    </types>
+    
+    <!-- Approval Processes -->
+    <types>
+        <members>CEM_Monitor_Setting__c.CEM_Monitor_Approval</members>
+        <name>ApprovalProcess</name>
+    </types>
+    
+    <!-- External Services -->
+    <types>
+        <members>Companies_House_Service</members>
+        <members>The_Gazette_Service</members>
+        <name>ExternalService</name>
+    </types>
+    
+    <!-- Package Version -->
+    <version>59.0</version>
+    
+</Package>

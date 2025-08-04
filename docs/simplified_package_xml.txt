@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    
+    <!-- Custom Objects -->
+    <types>
+        <members>CEM_Monitor_Setting__c</members>
+        <members>CEM_Corporate_Event__c</members>
+        <members>CEM_Corporate_Relationship__c</members>
+        <name>CustomObject</name>
+    </types>
+    
+    <!-- Custom Fields on Standard Objects -->
+    <types>
+        <members>Account.CEM_Monitor_Status__c</members>
+        <members>Account.CEM_Risk_Score__c</members>
+        <members>Account.CEM_Risk_Rating__c</members>
+        <members>Account.Companies_House_Number__c</members>
+        <members>Contact.Corporate_Role__c</members>
+        <members>Contact.Role_Start_Date__c</members>
+        <members>Contact.Role_End_Date__c</members>
+        <name>CustomField</name>
+    </types>
+    
+    <!-- Apex Classes -->
+    <types>
+        <members>CEMController</members>
+        <members>CEMControllerTest</members>
+        <members>CompaniesHouseService</members>
+        <members>CompaniesHouseServiceTest</members>
+        <members>CEMTestDataFactory</members>
+        <name>ApexClass</name>
+    </types>
+    
+    <!-- Lightning Web Components -->
+    <types>
+        <members>cemDashboard</members>
+        <members>cemEventsList</members>
+        <members>cemConfigurationPanel</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    
+    <!-- Custom Settings -->
+    <types>
+        <members>CEM_Global_Settings__c</members>
+        <members>CEM_API_Config__c</members>
+        <name>CustomSetting</name>
+    </types>
+    
+    <!-- Page Layouts -->
+    <types>
+        <members>Account-CEM Account Layout</members>
+        <members>CEM_Corporate_Event__c-CEM Event Layout</members>
+        <members>CEM_Monitor_Setting__c-CEM Monitor Layout</members>
+        <name>Layout</name>
+    </types>
+    
+    <!-- Custom Tabs -->
+    <types>
+        <members>CEM_Dashboard</members>
+        <members>CEM_Corporate_Event__c</members>
+        <members>CEM_Monitor_Setting__c</members>
+        <name>CustomTab</name>
+    </types>
+    
+    <!-- Lightning Applications -->
+    <types>
+        <members>Corporate_Event_Monitor</members>
+        <name>CustomApplication</name>
+    </types>
+    
+    <!-- Permission Sets -->
+    <types>
+        <members>CEM_Admin</members>
+        <members>CEM_User</members>
+        <name>PermissionSet</name>
+    </types>
+    
+    <!-- Remote Site Settings -->
+    <types>
+        <members>Companies_House_API</members>
+        <members>The_Gazette_API</members>
+        <name>RemoteSiteSetting</name>
+    </types>
+    
+    <!-- Lightning Pages -->
+    <types>
+        <members>CEM_Dashboard_Home</members>
+        <members>CEM_Account_Record_Page</members>
+        <name>FlexiPage</name>
+    </types>
+    
+    <!-- Static Resources -->
+    <types>
+        <members>CEM_Icons</members>
+        <name>StaticResource</name>
+    </types>
+    
+    <version>59.0</version>
+    
+</Package>

@@ -1,0 +1,106 @@
+/**
+ * @description One-click setup script for Trailhead Playground
+ * Run this in Developer Console → Debug → Open Execute Anonymous Window
+ */
+
+// Step 1: Setup Global Settings
+System.debug('=== Setting up Global Settings ===');
+CEMTestDataFactory.setupGlobalSettings();
+System.debug('✅ Global settings configured');
+
+// Step 2: Create Sample Data
+System.debug('=== Creating Sample Data ===');
+Map<String, List<SObject>> dataSet = CEMTestDataFactory.createCompleteDataSet();
+
+System.debug('✅ Created ' + dataSet.get('accounts').size() + ' sample accounts');
+System.debug('✅ Created ' + dataSet.get('settings').size() + ' monitor settings');
+System.debug('✅ Created ' + dataSet.get('events').size() + ' corporate events');
+System.debug('✅ Created ' + dataSet.get('contacts').size() + ' corporate contacts');
+System.debug('✅ Created ' + dataSet.get('relationships').size() + ' corporate relationships');
+
+// Step 3: Update Account Risk Scores (simulate real calculations)
+System.debug('=== Updating Risk Scores ===');
+List<Account> accounts = [SELECT Id, CEM_Risk_Score__c FROM Account WHERE Companies_House_Number__c != null];
+for (Account acc : accounts) {
+    // Simulate risk calculation based on events
+    List<CEM_Corporate_Event__c> highRiskEvents = [
+        SELECT Id FROM CEM_Corporate_Event__c 
+        WHERE Account__c = :acc.Id 
+        AND Impact_Level__c = 'High'
+    ];
+    
+    // Higher risk if more high-impact events
+    if (highRiskEvents.size() > 2) {
+        acc.CEM_Risk_Score__c = 0.8 + (Math.random() * 0.2); // 0.8 to 1.0
+        acc.CEM_Risk_Rating__c = 'High';
+    } else if (highRiskEvents.size() > 0) {
+        acc.CEM_Risk_Score__c = 0.5 + (Math.random() * 0.3); // 0.5 to 0.8
+        acc.CEM_Risk_Rating__c = 'Medium';
+    } else {
+        acc.CEM_Risk_Score__c = Math.random() * 0.5; // 0.0 to 0.5
+        acc.CEM_Risk_Rating__c = 'Low';
+    }
+}
+update accounts;
+System.debug('✅ Updated risk scores for ' + accounts.size() + ' accounts');
+
+// Step 4: Create some recent events for dashboard
+System.debug('=== Creating Recent Events ===');
+List<CEM_Corporate_Event__c> recentEvents = new List<CEM_Corporate_Event__c>();
+List<Account> testAccounts = [SELECT Id, Name FROM Account WHERE Companies_House_Number__c != null LIMIT 3];
+
+for (Account acc : testAccounts) {
+    // Create a high-priority event for today
+    recentEvents.add(new CEM_Corporate_Event__c(
+        Account__c = acc.Id,
+        Event_Type__c = 'Director Resignation',
+        Event_Date__c = Date.today(),
+        Detection_Date__c = DateTime.now(),
+        Event_Description__c = 'URGENT: Director resignation filed for ' + acc.Name + '. Requires immediate review.',
+        Impact_Level__c = 'High',
+        Status__c = 'New',
+        Data_Source__c = 'Companies House',
+        Confidence_Score__c = 0.95
+    ));
+}
+
+insert recentEvents;
+System.debug('✅ Created ' + recentEvents.size() + ' recent high-priority events');
+
+// Step 5: Setup demo navigation instructions
+System.debug('=== 🎉 SETUP COMPLETE! ===');
+System.debug('');
+System.debug('📱 TO VIEW THE CORPORATE EVENT MONITOR:');
+System.debug('1. Click the App Launcher (9 dots) in the top-left');
+System.debug('2. Search for "Corporate Event Monitor"');
+System.debug('3. Click on the app to open it');
+System.debug('');
+System.debug('📊 TO VIEW THE DASHBOARD:');
+System.debug('1. Go to any Account record with a Companies House Number');
+System.debug('2. Look for the "Corporate Event Monitor" component');
+System.debug('3. Or navigate to the CEM Dashboard tab');
+System.debug('');
+System.debug('🏢 SAMPLE ACCOUNTS CREATED:');
+List<Account> sampleAccounts = [SELECT Id, Name, Companies_House_Number__c, CEM_Risk_Rating__c FROM Account WHERE Companies_House_Number__c != null LIMIT 5];
+for (Account acc : sampleAccounts) {
+    System.debug('   • ' + acc.Name + ' (Company #: ' + acc.Companies_House_Number__c + ', Risk: ' + acc.CEM_Risk_Rating__c + ')');
+}
+System.debug('');
+System.debug('⚡ FEATURES TO TEST:');
+System.debug('   • Dashboard metrics and risk indicators');
+System.debug('   • Corporate events list and filtering');
+System.debug('   • Configuration panel for monitoring settings');
+System.debug('   • Account risk scoring and trend analysis');
+System.debug('   • Corporate relationship mapping');
+System.debug('');
+System.debug('🔧 ADMIN FEATURES:');
+System.debug('   • CEM Monitor Settings tab - configure monitoring');
+System.debug('   • Corporate Events tab - view all events');
+System.debug('   • Permission sets: CEM_Admin and CEM_User');
+System.debug('');
+System.debug('📖 Next Steps:');
+System.debug('   • Configure API keys for live data (see API Integration Guide)');
+System.debug('   • Customize event types and alert rules');
+System.debug('   • Set up scheduled monitoring jobs');
+System.debug('');
+System.debug('✨ Enjoy exploring the Corporate Event Monitor! ✨');

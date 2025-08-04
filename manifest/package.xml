@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    
+    <!-- Custom Objects -->
+    <types>
+        <members>CEM_Monitor_Setting__c</members>
+        <members>CEM_Corporate_Event__c</members>
+        <members>CEM_Corporate_Relationship__c</members>
+        <members>CEM_API_Config__c</members>
+        <name>CustomObject</name>
+    </types>
+    
+    <!-- Custom Fields on Standard Objects -->
+    <types>
+        <members>Account.CEM_Monitor_Status__c</members>
+        <members>Account.CEM_Risk_Score__c</members>
+        <members>Account.CEM_Last_Event_Date__c</members>
+        <members>Account.Companies_House_Number__c</members>
+        <members>Contact.Corporate_Role__c</members>
+        <members>Contact.Role_Start_Date__c</members>
+        <members>Contact.Role_End_Date__c</members>
+        <members>Contact.Companies_House_ID__c</members>
+        <name>CustomField</name>
+    </types>
+    
+    <!-- Apex Classes -->
+    <types>
+        <members>CEMController</members>
+        <members>CEMControllerTest</members>
+        <members>CompaniesHouseService</members>
+        <members>CompaniesHouseServiceTest</members>
+        <members>CEMTestDataFactory</members>
+        <name>ApexClass</name>
+    </types>
+    
+    <!-- Lightning Web Components -->
+    <types>
+        <members>cemDashboard</members>
+        <members>cemEventsList</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    
+    <!-- Lightning App -->
+    <types>
+        <members>Corporate_Event_Monitor</members>
+        <name>CustomApplication</name>
+    </types>
+    
+    <!-- Custom Tabs -->
+    <types>
+        <members>CEM_Monitor_Setting__c</members>
+        <members>CEM_Corporate_Event__c</members>
+        <members>CEM_Corporate_Relationship__c</members>
+        <name>CustomTab</name>
+    </types>
+    
+    <!-- Permission Sets -->
+    <types>
+        <members>CEM_Admin</members>
+        <members>CEM_User</members>
+        <name>PermissionSet</name>
+    </types>
+    
+    <!-- Flexipages -->
+    <types>
+        <members>Corporate_Event_Monitor_UtilityBar</members>
+        <name>FlexiPage</name>
+    </types>
+    
+    <!-- Remote Site Settings -->
+    <types>
+        <members>Companies_House_API</members>
+        <name>RemoteSiteSetting</name>
+    </types>
+    
+    <version>64.0</version>
+    
+</Package>

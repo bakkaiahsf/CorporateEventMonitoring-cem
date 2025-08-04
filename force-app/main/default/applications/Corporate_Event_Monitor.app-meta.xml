@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0176D3</headerColor>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <description>Corporate Event Monitor application for tracking and managing corporate events, compliance monitoring, and risk assessment</description>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <label>Corporate Event Monitor</label>
+    <navType>Standard</navType>
+    <tabs>standard-Home</tabs>
+    <tabs>standard-Account</tabs>
+    <tabs>standard-Contact</tabs>
+    <tabs>CEM_Monitor_Setting__c</tabs>
+    <tabs>CEM_Corporate_Event__c</tabs>
+    <tabs>CEM_Corporate_Relationship__c</tabs>
+    <tabs>standard-Dashboard</tabs>
+    <tabs>standard-report</tabs>
+    <uiType>Lightning</uiType>
+    <utilityBar>Corporate_Event_Monitor_UtilityBar</utilityBar>
+</CustomApplication>
